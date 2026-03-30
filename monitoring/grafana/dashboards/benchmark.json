@@ -1,0 +1,708 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "templating": {
+    "list": [
+      {
+        "name": "run",
+        "label": "실행 번호",
+        "type": "query",
+        "datasource": "Prometheus",
+        "definition": "label_values(benchmark_run_info, run)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(benchmark_run_info, run)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "sort": 3,
+        "refresh": 1,
+        "includeAll": false,
+        "multi": false,
+        "current": {
+          "selected": true,
+          "text": "",
+          "value": ""
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "title": "I/O · CPU 태스크 수",
+      "type": "stat",
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "unit": "short",
+          "decimals": 0
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ]
+        },
+        "colorMode": "background_solid",
+        "textMode": "value",
+        "orientation": "auto",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_run_task_count{run=\"$run\"}",
+          "instant": true,
+          "refId": "A"
+        }
+      ],
+      "description": "I/O Bound와 CPU Bound 시나리오에서 동시에 실행하는 태스크 수입니다."
+    },
+    {
+      "title": "I/O 지연 (ms)",
+      "type": "stat",
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          },
+          "unit": "ms",
+          "decimals": 0
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ]
+        },
+        "colorMode": "background_solid",
+        "textMode": "value",
+        "orientation": "auto",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_run_io_delay_ms{run=\"$run\"}",
+          "instant": true,
+          "refId": "A"
+        }
+      ],
+      "description": "각 I/O 태스크가 대기하는 시간입니다. 실제 네트워크/DB 호출 지연을 시뮬레이션합니다."
+    },
+    {
+      "title": "CPU 반복 횟수",
+      "type": "stat",
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          },
+          "unit": "short",
+          "decimals": 0
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ]
+        },
+        "colorMode": "background_solid",
+        "textMode": "value",
+        "orientation": "auto",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_run_cpu_iterations{run=\"$run\"}",
+          "instant": true,
+          "refId": "A"
+        }
+      ],
+      "description": "각 CPU 태스크가 수행하는 연산 반복 횟수입니다."
+    },
+    {
+      "title": "동시성 태스크 수",
+      "type": "stat",
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "unit": "short",
+          "decimals": 0
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ]
+        },
+        "colorMode": "background_solid",
+        "textMode": "value",
+        "orientation": "auto",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_run_concurrency_tasks{run=\"$run\"}",
+          "instant": true,
+          "refId": "A"
+        }
+      ],
+      "description": "High Concurrency 시나리오에서 동시에 생성하는 경량 태스크 수입니다."
+    },
+    {
+      "title": "총 소요 시간 (ms) - 낮을수록 좋음",
+      "description": "각 시나리오별 전체 작업 완료까지 걸린 시간입니다.\n\n- io_bound: Thread.sleep / delay로 I/O 대기 시뮬레이션\n- cpu_bound: 순수 연산 작업\n- high_concurrency: 대량 경량 태스크 동시 생성\n- mixed: MySQL SELECT SLEEP(?) 실제 DB 호출 (커넥션 풀 20개)",
+      "type": "barchart",
+      "gridPos": {
+        "h": 12,
+        "w": 12,
+        "x": 0,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "barWidth": 0.6,
+        "groupWidth": 0.7,
+        "showValue": "always",
+        "stacking": "none",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_duration_ms{run=\"$run\", approach=\"platform_thread\"}",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "C"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_duration_ms{run=\"$run\", approach=\"virtual_thread\"}",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_duration_ms{run=\"$run\", approach=\"coroutine\"}",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "B"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "scenario",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "__name__": true,
+              "__name__ 1": true,
+              "__name__ 2": true,
+              "approach": true,
+              "approach 1": true,
+              "approach 2": true,
+              "instance": true,
+              "instance 1": true,
+              "instance 2": true,
+              "job": true,
+              "job 1": true,
+              "job 2": true,
+              "run": true,
+              "run 1": true,
+              "run 2": true
+            },
+            "renameByName": {
+              "Value #A": "Virtual Thread",
+              "Value #B": "Coroutine",
+              "Value #C": "Platform Thread"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "처리량 (tasks/sec) - 높을수록 좋음",
+      "description": "초당 처리한 태스크 수입니다.\n\nPlatform Thread는 고정 스레드 풀(CPU 코어 수)로 I/O·DB에서 극심한 병목.\nVirtual Thread는 블로킹 API를 그대로 쓰면서 높은 동시성 확보.\nCoroutine은 비블로킹 API(delay)에서 유리, 블로킹(JDBC)은 Dispatchers.IO 스레드 제한.",
+      "type": "barchart",
+      "gridPos": {
+        "h": 12,
+        "w": 12,
+        "x": 12,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "barWidth": 0.6,
+        "groupWidth": 0.7,
+        "showValue": "always",
+        "stacking": "none",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_throughput{run=\"$run\", approach=\"platform_thread\"}",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "C"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_throughput{run=\"$run\", approach=\"virtual_thread\"}",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_throughput{run=\"$run\", approach=\"coroutine\"}",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "B"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "scenario",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "__name__": true,
+              "__name__ 1": true,
+              "__name__ 2": true,
+              "approach": true,
+              "approach 1": true,
+              "approach 2": true,
+              "instance": true,
+              "instance 1": true,
+              "instance 2": true,
+              "job": true,
+              "job 1": true,
+              "job 2": true,
+              "run": true,
+              "run 1": true,
+              "run 2": true
+            },
+            "renameByName": {
+              "Value #A": "Virtual Thread",
+              "Value #B": "Coroutine",
+              "Value #C": "Platform Thread"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "평균 지연 시간 (ms) - 낮을수록 좋음",
+      "description": "개별 태스크의 평균 실행 시간입니다.\n\nI/O에서는 설정 지연에 가까운 값이, DB에서는 쿼리 지연 + 커넥션 풀 대기 시간이 포함됩니다.",
+      "type": "barchart",
+      "gridPos": {
+        "h": 12,
+        "w": 8,
+        "x": 0,
+        "y": 17
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "barWidth": 0.6,
+        "groupWidth": 0.7,
+        "showValue": "always",
+        "stacking": "none",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_latency_avg{run=\"$run\", approach=\"platform_thread\"}",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "C"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_latency_avg{run=\"$run\", approach=\"virtual_thread\"}",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_latency_avg{run=\"$run\", approach=\"coroutine\"}",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "B"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "scenario",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "__name__": true,
+              "__name__ 1": true,
+              "__name__ 2": true,
+              "approach": true,
+              "approach 1": true,
+              "approach 2": true,
+              "instance": true,
+              "instance 1": true,
+              "instance 2": true,
+              "job": true,
+              "job 1": true,
+              "job 2": true,
+              "run": true,
+              "run 1": true,
+              "run 2": true
+            },
+            "renameByName": {
+              "Value #A": "Virtual Thread",
+              "Value #B": "Coroutine",
+              "Value #C": "Platform Thread"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "P95 지연 시간 (ms) - 낮을수록 좋음",
+      "description": "95%의 태스크가 이 시간 이내에 완료됩니다.\n\n테일 레이턴시가 높으면 스케줄링 지연 또는 커넥션 풀 경합이 발생하고 있다는 신호입니다.",
+      "type": "barchart",
+      "gridPos": {
+        "h": 12,
+        "w": 8,
+        "x": 8,
+        "y": 17
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "barWidth": 0.6,
+        "groupWidth": 0.7,
+        "showValue": "always",
+        "stacking": "none",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_latency_p95{run=\"$run\", approach=\"platform_thread\"}",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "C"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_latency_p95{run=\"$run\", approach=\"virtual_thread\"}",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_latency_p95{run=\"$run\", approach=\"coroutine\"}",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "B"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "scenario",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "__name__": true,
+              "__name__ 1": true,
+              "__name__ 2": true,
+              "approach": true,
+              "approach 1": true,
+              "approach 2": true,
+              "instance": true,
+              "instance 1": true,
+              "instance 2": true,
+              "job": true,
+              "job 1": true,
+              "job 2": true,
+              "run": true,
+              "run 1": true,
+              "run 2": true
+            },
+            "renameByName": {
+              "Value #A": "Virtual Thread",
+              "Value #B": "Coroutine",
+              "Value #C": "Platform Thread"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "메모리 사용량 (MB) - 낮을수록 좋음",
+      "description": "벤치마크 전후 힙 메모리 증가분입니다.\n\nVirtual Thread는 스레드당 메타데이터가 필요하여 대량 생성 시 메모리를 더 사용합니다.\nCoroutine은 힙 객체 기반이라 경량입니다.",
+      "type": "barchart",
+      "gridPos": {
+        "h": 12,
+        "w": 8,
+        "x": 16,
+        "y": 17
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "decmbytes"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "barWidth": 0.6,
+        "groupWidth": 0.7,
+        "showValue": "always",
+        "stacking": "none",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_memory_mb{run=\"$run\", approach=\"platform_thread\"}",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "C"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_memory_mb{run=\"$run\", approach=\"virtual_thread\"}",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_memory_mb{run=\"$run\", approach=\"coroutine\"}",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "B"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "scenario",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "__name__": true,
+              "__name__ 1": true,
+              "__name__ 2": true,
+              "approach": true,
+              "approach 1": true,
+              "approach 2": true,
+              "instance": true,
+              "instance 1": true,
+              "instance 2": true,
+              "job": true,
+              "job 1": true,
+              "job 2": true,
+              "run": true,
+              "run 1": true,
+              "run 2": true
+            },
+            "renameByName": {
+              "Value #A": "Virtual Thread",
+              "Value #B": "Coroutine",
+              "Value #C": "Platform Thread"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": [
+    "benchmark",
+    "virtual-thread",
+    "coroutine"
+  ],
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Virtual Thread vs Coroutine 벤치마크 리포트",
+  "uid": "virtual-koroutine",
+  "version": 6
+}

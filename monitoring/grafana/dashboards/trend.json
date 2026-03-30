@@ -1,0 +1,518 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "templating": {
+    "list": [
+      {
+        "name": "tasks",
+        "label": "태스크 수",
+        "type": "query",
+        "datasource": "Prometheus",
+        "definition": "label_values(benchmark_trend_throughput, tasks)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(benchmark_trend_throughput, tasks)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "sort": 3,
+        "refresh": 2,
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "current": {}
+      }
+    ]
+  },
+  "panels": [
+    {
+      "title": "I/O Bound - 처리량 추이",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "ops",
+          "custom": {
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        }
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_throughput{approach=\"platform_thread\", scenario=\"io_bound\", tasks=~\"$tasks\"}",
+          "legendFormat": "Platform ({{tasks}})",
+          "refId": "C"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_throughput{approach=\"virtual_thread\", scenario=\"io_bound\", tasks=~\"$tasks\"}",
+          "legendFormat": "VT ({{tasks}})",
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_throughput{approach=\"coroutine\", scenario=\"io_bound\", tasks=~\"$tasks\"}",
+          "legendFormat": "Coroutine ({{tasks}})",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "title": "CPU Bound - 처리량 추이",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "ops",
+          "custom": {
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        }
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_throughput{approach=\"platform_thread\", scenario=\"cpu_bound\", tasks=~\"$tasks\"}",
+          "legendFormat": "Platform ({{tasks}})",
+          "refId": "C"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_throughput{approach=\"virtual_thread\", scenario=\"cpu_bound\", tasks=~\"$tasks\"}",
+          "legendFormat": "VT ({{tasks}})",
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_throughput{approach=\"coroutine\", scenario=\"cpu_bound\", tasks=~\"$tasks\"}",
+          "legendFormat": "Coroutine ({{tasks}})",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "title": "High Concurrency - 처리량 추이",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "ops",
+          "custom": {
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        }
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_throughput{approach=\"platform_thread\", scenario=\"high_concurrency\"}",
+          "legendFormat": "Platform ({{tasks}})",
+          "refId": "C"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_throughput{approach=\"virtual_thread\", scenario=\"high_concurrency\"}",
+          "legendFormat": "VT ({{tasks}})",
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_throughput{approach=\"coroutine\", scenario=\"high_concurrency\"}",
+          "legendFormat": "Coroutine ({{tasks}})",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "title": "I/O Bound - 소요 시간 추이",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        }
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_duration_ms{approach=\"platform_thread\", scenario=\"io_bound\", tasks=~\"$tasks\"}",
+          "legendFormat": "Platform ({{tasks}})",
+          "refId": "C"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_duration_ms{approach=\"virtual_thread\", scenario=\"io_bound\", tasks=~\"$tasks\"}",
+          "legendFormat": "VT ({{tasks}})",
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_duration_ms{approach=\"coroutine\", scenario=\"io_bound\", tasks=~\"$tasks\"}",
+          "legendFormat": "Coroutine ({{tasks}})",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "title": "CPU Bound - 소요 시간 추이",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        }
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_duration_ms{approach=\"platform_thread\", scenario=\"cpu_bound\", tasks=~\"$tasks\"}",
+          "legendFormat": "Platform ({{tasks}})",
+          "refId": "C"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_duration_ms{approach=\"virtual_thread\", scenario=\"cpu_bound\", tasks=~\"$tasks\"}",
+          "legendFormat": "VT ({{tasks}})",
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_duration_ms{approach=\"coroutine\", scenario=\"cpu_bound\", tasks=~\"$tasks\"}",
+          "legendFormat": "Coroutine ({{tasks}})",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "title": "High Concurrency - 소요 시간 추이",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        }
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_duration_ms{approach=\"platform_thread\", scenario=\"high_concurrency\"}",
+          "legendFormat": "Platform ({{tasks}})",
+          "refId": "C"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_duration_ms{approach=\"virtual_thread\", scenario=\"high_concurrency\"}",
+          "legendFormat": "VT ({{tasks}})",
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_duration_ms{approach=\"coroutine\", scenario=\"high_concurrency\"}",
+          "legendFormat": "Coroutine ({{tasks}})",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "title": "I/O Bound - 메모리 사용량 추이",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "decmbytes",
+          "custom": {
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        }
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_memory_mb{approach=\"platform_thread\", scenario=\"io_bound\", tasks=~\"$tasks\"}",
+          "legendFormat": "Platform ({{tasks}})",
+          "refId": "C"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_memory_mb{approach=\"virtual_thread\", scenario=\"io_bound\", tasks=~\"$tasks\"}",
+          "legendFormat": "VT ({{tasks}})",
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_memory_mb{approach=\"coroutine\", scenario=\"io_bound\", tasks=~\"$tasks\"}",
+          "legendFormat": "Coroutine ({{tasks}})",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "title": "CPU Bound - 메모리 사용량 추이",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "decmbytes",
+          "custom": {
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        }
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_memory_mb{approach=\"platform_thread\", scenario=\"cpu_bound\", tasks=~\"$tasks\"}",
+          "legendFormat": "Platform ({{tasks}})",
+          "refId": "C"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_memory_mb{approach=\"virtual_thread\", scenario=\"cpu_bound\", tasks=~\"$tasks\"}",
+          "legendFormat": "VT ({{tasks}})",
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_memory_mb{approach=\"coroutine\", scenario=\"cpu_bound\", tasks=~\"$tasks\"}",
+          "legendFormat": "Coroutine ({{tasks}})",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "title": "High Concurrency - 메모리 사용량 추이",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "decmbytes",
+          "custom": {
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        }
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_memory_mb{approach=\"platform_thread\", scenario=\"high_concurrency\"}",
+          "legendFormat": "Platform ({{tasks}})",
+          "refId": "C"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_memory_mb{approach=\"virtual_thread\", scenario=\"high_concurrency\"}",
+          "legendFormat": "VT ({{tasks}})",
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "benchmark_trend_memory_mb{approach=\"coroutine\", scenario=\"high_concurrency\"}",
+          "legendFormat": "Coroutine ({{tasks}})",
+          "refId": "B"
+        }
+      ]
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": [
+    "benchmark",
+    "virtual-thread",
+    "coroutine",
+    "trend"
+  ],
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "VT vs Coroutine 성능 추이",
+  "uid": "virtual-koroutine-trend",
+  "version": 1
+}

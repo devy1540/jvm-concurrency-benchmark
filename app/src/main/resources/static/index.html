@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Thread vs Coroutine</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; padding: 2rem; }
+        h1 { text-align: center; font-size: 1.8rem; margin-bottom: 0.5rem; }
+        .subtitle { text-align: center; color: #94a3b8; margin-bottom: 2rem; }
+        .controls { display: flex; justify-content: center; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+        .controls label { color: #94a3b8; font-size: 0.9rem; }
+        .controls input { width: 100px; padding: 0.4rem; border: 1px solid #334155; border-radius: 6px; background: #1e293b; color: #e2e8f0; text-align: center; }
+        .btn { padding: 0.6rem 1.5rem; border: none; border-radius: 8px; font-size: 0.95rem; cursor: pointer; font-weight: 600; transition: all 0.2s; }
+        .btn-primary { background: #3b82f6; color: white; }
+        .btn-primary:hover { background: #2563eb; }
+        .btn-primary:disabled { background: #475569; cursor: not-allowed; }
+        .scenarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .card { background: #1e293b; border-radius: 12px; padding: 1.5rem; border: 1px solid #334155; }
+        .card h3 { margin-bottom: 1rem; color: #f1f5f9; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 1rem; }
+        th { text-align: left; padding: 0.5rem; color: #94a3b8; border-bottom: 1px solid #334155; }
+        td { padding: 0.5rem; border-bottom: 1px solid #1e293b; }
+        .vt { color: #60a5fa; }
+        .co { color: #34d399; }
+        .chart-wrap { height: 250px; margin-top: 1rem; }
+        .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid #94a3b8; border-top-color: transparent; border-radius: 50%; animation: spin 0.6s linear infinite; margin-right: 0.5rem; vertical-align: middle; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .status { text-align: center; color: #94a3b8; margin-bottom: 1rem; min-height: 1.5rem; }
+    </style>
+</head>
+<body>
+    <h1>Virtual Thread vs Kotlin Coroutine</h1>
+    <p class="subtitle">JDK 25 | Spring Boot 4.0</p>
+
+    <div class="controls">
+        <div>
+            <label>Task Count</label><br>
+            <input id="taskCount" type="number" value="1000">
+        </div>
+        <div>
+            <label>I/O Delay (ms)</label><br>
+            <input id="ioDelay" type="number" value="50">
+        </div>
+        <div>
+            <label>CPU Iterations</label><br>
+            <input id="cpuIter" type="number" value="100000">
+        </div>
+        <div>
+            <label>Concurrency Tasks</label><br>
+            <input id="concTasks" type="number" value="100000">
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+            <button class="btn btn-primary" id="runAll" onclick="runAll()">Run All</button>
+        </div>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <div class="scenarios">
+        <div class="card">
+            <h3>I/O Bound</h3>
+            <p style="color:#94a3b8;font-size:0.85rem;">N tasks each waiting for simulated I/O</p>
+            <div id="io-table"></div>
+            <div class="chart-wrap"><canvas id="io-chart"></canvas></div>
+        </div>
+        <div class="card">
+            <h3>CPU Bound</h3>
+            <p style="color:#94a3b8;font-size:0.85rem;">N tasks each running computation</p>
+            <div id="cpu-table"></div>
+            <div class="chart-wrap"><canvas id="cpu-chart"></canvas></div>
+        </div>
+        <div class="card">
+            <h3>High Concurrency</h3>
+            <p style="color:#94a3b8;font-size:0.85rem;">Massive concurrent lightweight tasks</p>
+            <div id="conc-table"></div>
+            <div class="chart-wrap"><canvas id="conc-chart"></canvas></div>
+        </div>
+    </div>
+
+<script>
+const charts = {};
+
+function status(msg) {
+    document.getElementById('status').innerHTML = msg;
+}
+
+async function runAll() {
+    const btn = document.getElementById('runAll');
+    btn.disabled = true;
+    const tc = document.getElementById('taskCount').value;
+    const io = document.getElementById('ioDelay').value;
+    const cpu = document.getElementById('cpuIter').value;
+    const conc = document.getElementById('concTasks').value;
+
+    try {
+        status('<span class="spinner"></span>Running I/O Bound...');
+        const ioRes = await fetch(`/api/benchmark/io?taskCount=${tc}&delayMs=${io}`).then(r => r.json());
+        renderResult('io', ioRes);
+
+        status('<span class="spinner"></span>Running CPU Bound...');
+        const cpuRes = await fetch(`/api/benchmark/cpu?taskCount=${tc}&iterations=${cpu}`).then(r => r.json());
+        renderResult('cpu', cpuRes);
+
+        status('<span class="spinner"></span>Running High Concurrency...');
+        const concRes = await fetch(`/api/benchmark/concurrency?taskCount=${conc}`).then(r => r.json());
+        renderResult('conc', concRes);
+
+        status('Complete!');
+    } catch (e) {
+        status('Error: ' + e.message);
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+function renderResult(key, results) {
+    const vt = results.find(r => r.approach === 'Virtual Thread');
+    const co = results.find(r => r.approach === 'Coroutine');
+
+    document.getElementById(key + '-table').innerHTML = `
+        <table>
+            <tr><th></th><th class="vt">Virtual Thread</th><th class="co">Coroutine</th></tr>
+            <tr><td>Total (ms)</td><td class="vt">${fmt(vt.totalDurationMs)}</td><td class="co">${fmt(co.totalDurationMs)}</td></tr>
+            <tr><td>Throughput</td><td class="vt">${fmt(vt.throughput)}/s</td><td class="co">${fmt(co.throughput)}/s</td></tr>
+            <tr><td>Avg (ms)</td><td class="vt">${vt.avgLatencyMs.toFixed(1)}</td><td class="co">${co.avgLatencyMs.toFixed(1)}</td></tr>
+            <tr><td>P95 (ms)</td><td class="vt">${vt.p95LatencyMs.toFixed(1)}</td><td class="co">${co.p95LatencyMs.toFixed(1)}</td></tr>
+            <tr><td>P99 (ms)</td><td class="vt">${vt.p99LatencyMs.toFixed(1)}</td><td class="co">${co.p99LatencyMs.toFixed(1)}</td></tr>
+            <tr><td>Memory (MB)</td><td class="vt">${vt.peakMemoryMb.toFixed(1)}</td><td class="co">${co.peakMemoryMb.toFixed(1)}</td></tr>
+        </table>`;
+
+    if (charts[key]) charts[key].destroy();
+    charts[key] = new Chart(document.getElementById(key + '-chart'), {
+        type: 'bar',
+        data: {
+            labels: ['Total(ms)', 'Avg Latency', 'P95', 'P99'],
+            datasets: [
+                { label: 'Virtual Thread', data: [vt.totalDurationMs, vt.avgLatencyMs, vt.p95LatencyMs, vt.p99LatencyMs], backgroundColor: '#3b82f6' },
+                { label: 'Coroutine', data: [co.totalDurationMs, co.avgLatencyMs, co.p95LatencyMs, co.p99LatencyMs], backgroundColor: '#34d399' },
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#94a3b8' } } },
+            scales: {
+                x: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } },
+                y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } },
+            }
+        }
+    });
+}
+
+function fmt(n) {
+    return typeof n === 'number' ? n.toLocaleString(undefined, { maximumFractionDigits: 1 }) : n;
+}
+</script>
+</body>
+</html>

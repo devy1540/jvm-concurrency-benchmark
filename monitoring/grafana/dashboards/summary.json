@@ -1,0 +1,663 @@
+{
+  "editable": true,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "templating": {
+    "list": [
+      {
+        "name": "tasks",
+        "label": "태스크 수",
+        "type": "query",
+        "datasource": "Prometheus",
+        "definition": "label_values(benchmark_throughput, tasks)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(benchmark_throughput, tasks)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "sort": 3,
+        "refresh": 1,
+        "includeAll": false,
+        "multi": false,
+        "current": {}
+      }
+    ]
+  },
+  "panels": [
+    {
+      "title": "실행 횟수",
+      "type": "stat",
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "unit": "short",
+          "decimals": 0
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ]
+        },
+        "colorMode": "background_solid",
+        "textMode": "value",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "count(count by (run) (benchmark_throughput{tasks=\"$tasks\", scenario=\"io_bound\", approach=\"virtual_thread\"}))",
+          "instant": true,
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "평균 처리량 - I/O Bound",
+      "type": "stat",
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "unit": "ops",
+          "decimals": 0
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ]
+        },
+        "colorMode": "background_solid",
+        "textMode": "value_and_name",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "avg(benchmark_throughput{tasks=\"$tasks\", scenario=\"io_bound\", approach=\"virtual_thread\"})",
+          "legendFormat": "Virtual Thread",
+          "instant": true,
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "avg(benchmark_throughput{tasks=\"$tasks\", scenario=\"io_bound\", approach=\"coroutine\"})",
+          "legendFormat": "Coroutine",
+          "instant": true,
+          "refId": "B"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "avg(benchmark_throughput{tasks=\"$tasks\", scenario=\"io_bound\", approach=\"platform_thread\"})",
+          "legendFormat": "Platform Thread",
+          "instant": true,
+          "refId": "C"
+        }
+      ]
+    },
+    {
+      "title": "평균 처리량 - CPU Bound",
+      "type": "stat",
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          },
+          "unit": "ops",
+          "decimals": 0
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ]
+        },
+        "colorMode": "background_solid",
+        "textMode": "value_and_name",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "avg(benchmark_throughput{tasks=\"$tasks\", scenario=\"cpu_bound\", approach=\"virtual_thread\"})",
+          "legendFormat": "Virtual Thread",
+          "instant": true,
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "avg(benchmark_throughput{tasks=\"$tasks\", scenario=\"cpu_bound\", approach=\"coroutine\"})",
+          "legendFormat": "Coroutine",
+          "instant": true,
+          "refId": "B"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "avg(benchmark_throughput{tasks=\"$tasks\", scenario=\"cpu_bound\", approach=\"platform_thread\"})",
+          "legendFormat": "Platform Thread",
+          "instant": true,
+          "refId": "C"
+        }
+      ]
+    },
+    {
+      "title": "평균 처리량 - High Concurrency",
+      "type": "stat",
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "unit": "ops",
+          "decimals": 0
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ]
+        },
+        "colorMode": "background_solid",
+        "textMode": "value_and_name",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "avg(benchmark_throughput{tasks=\"$tasks\", scenario=\"high_concurrency\", approach=\"virtual_thread\"})",
+          "legendFormat": "Virtual Thread",
+          "instant": true,
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "avg(benchmark_throughput{tasks=\"$tasks\", scenario=\"high_concurrency\", approach=\"coroutine\"})",
+          "legendFormat": "Coroutine",
+          "instant": true,
+          "refId": "B"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "avg(benchmark_throughput{tasks=\"$tasks\", scenario=\"high_concurrency\", approach=\"platform_thread\"})",
+          "legendFormat": "Platform Thread",
+          "instant": true,
+          "refId": "C"
+        }
+      ]
+    },
+    {
+      "title": "평균 처리량 비교",
+      "type": "barchart",
+      "gridPos": {
+        "h": 12,
+        "w": 12,
+        "x": 0,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "barWidth": 0.6,
+        "groupWidth": 0.7,
+        "showValue": "always",
+        "stacking": "none",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "avg by (scenario) (benchmark_throughput{tasks=\"$tasks\", approach=\"platform_thread\"})",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "C"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "avg by (scenario) (benchmark_throughput{tasks=\"$tasks\", approach=\"virtual_thread\"})",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "avg by (scenario) (benchmark_throughput{tasks=\"$tasks\", approach=\"coroutine\"})",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "B"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "scenario",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true
+            },
+            "renameByName": {
+              "Value #C": "Platform Thread",
+              "Value #A": "Virtual Thread",
+              "Value #B": "Coroutine"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "평균 소요 시간 비교",
+      "type": "barchart",
+      "gridPos": {
+        "h": 12,
+        "w": 12,
+        "x": 12,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "barWidth": 0.6,
+        "groupWidth": 0.7,
+        "showValue": "always",
+        "stacking": "none",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "avg by (scenario) (benchmark_duration_ms{tasks=\"$tasks\", approach=\"platform_thread\"})",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "C"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "avg by (scenario) (benchmark_duration_ms{tasks=\"$tasks\", approach=\"virtual_thread\"})",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "avg by (scenario) (benchmark_duration_ms{tasks=\"$tasks\", approach=\"coroutine\"})",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "B"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "scenario",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true
+            },
+            "renameByName": {
+              "Value #C": "Platform Thread",
+              "Value #A": "Virtual Thread",
+              "Value #B": "Coroutine"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "평균 메모리 사용량 비교",
+      "type": "barchart",
+      "gridPos": {
+        "h": 12,
+        "w": 8,
+        "x": 0,
+        "y": 17
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "decmbytes"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "barWidth": 0.6,
+        "groupWidth": 0.7,
+        "showValue": "always",
+        "stacking": "none",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "avg by (scenario) (benchmark_memory_mb{tasks=\"$tasks\", approach=\"platform_thread\"})",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "C"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "avg by (scenario) (benchmark_memory_mb{tasks=\"$tasks\", approach=\"virtual_thread\"})",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "avg by (scenario) (benchmark_memory_mb{tasks=\"$tasks\", approach=\"coroutine\"})",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "B"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "scenario",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true
+            },
+            "renameByName": {
+              "Value #C": "Platform Thread",
+              "Value #A": "Virtual Thread",
+              "Value #B": "Coroutine"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "평균 P95 지연 시간 비교",
+      "type": "barchart",
+      "gridPos": {
+        "h": 12,
+        "w": 8,
+        "x": 8,
+        "y": 17
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "barWidth": 0.6,
+        "groupWidth": 0.7,
+        "showValue": "always",
+        "stacking": "none",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "avg by (scenario) (benchmark_latency_p95{tasks=\"$tasks\", approach=\"platform_thread\"})",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "C"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "avg by (scenario) (benchmark_latency_p95{tasks=\"$tasks\", approach=\"virtual_thread\"})",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "avg by (scenario) (benchmark_latency_p95{tasks=\"$tasks\", approach=\"coroutine\"})",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "B"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "scenario",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true
+            },
+            "renameByName": {
+              "Value #C": "Platform Thread",
+              "Value #A": "Virtual Thread",
+              "Value #B": "Coroutine"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "평균 지연 시간 비교",
+      "type": "barchart",
+      "gridPos": {
+        "h": 12,
+        "w": 8,
+        "x": 16,
+        "y": 17
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "barWidth": 0.6,
+        "groupWidth": 0.7,
+        "showValue": "always",
+        "stacking": "none",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "avg by (scenario) (benchmark_latency_avg{tasks=\"$tasks\", approach=\"platform_thread\"})",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "C"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "avg by (scenario) (benchmark_latency_avg{tasks=\"$tasks\", approach=\"virtual_thread\"})",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "avg by (scenario) (benchmark_latency_avg{tasks=\"$tasks\", approach=\"coroutine\"})",
+          "legendFormat": "{{scenario}}",
+          "instant": true,
+          "format": "table",
+          "refId": "B"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "scenario",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true
+            },
+            "renameByName": {
+              "Value #C": "Platform Thread",
+              "Value #A": "Virtual Thread",
+              "Value #B": "Coroutine"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": [
+    "benchmark",
+    "virtual-thread",
+    "coroutine",
+    "summary"
+  ],
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "VT vs Coroutine 요약 리포트",
+  "uid": "virtual-koroutine-summary",
+  "version": 2
+}
