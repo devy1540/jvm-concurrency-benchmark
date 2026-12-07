@@ -111,4 +111,4 @@ runBlocking {
 
 ## 관련 블로그 포스트
 
-[Platform Thread vs Virtual Thread vs Coroutine - 10,000 태스크 벤치마크](https://devy1540.github.io/posts/sync-virtual-coroutine-benchmark)
+[Platform Thread vs Virtual Thread vs Coroutine - 10,000 태스크 벤치마크](https://dev.devy.dev/posts/sync-virtual-coroutine-benchmark/)
